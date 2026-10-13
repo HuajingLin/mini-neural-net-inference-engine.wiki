@@ -228,3 +228,25 @@ specifically, the number of columns in the input matrix must equal the number of
 ### b. Why should an incorrect bias length also trigger an exception?   
 The number of columns in the matrix must match the bias length (based on the equation $y = xw + b$).  
    
+## output example
+```diff
+$ build/test_model
+hand-computed ok
+mnist shape ok
+shape errors ok
+
+$ ctest --test-dir build --output-on-failure
+Test project /home/lin/mini_infer/build
+    Start 1: tensor
+1/4 Test #1: tensor ...........................   Passed    0.00 sec
+    Start 2: gemm
+2/4 Test #2: gemm .............................   Passed    0.04 sec
+    Start 3: ops
+3/4 Test #3: ops ..............................   Passed    0.00 sec
+    Start 4: model
+4/4 Test #4: model ............................   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 4
+
+Total Test time (real) =   0.05 sec
+```
