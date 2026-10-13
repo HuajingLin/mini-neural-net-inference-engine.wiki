@@ -83,3 +83,148 @@ case 2 (3x128): bias 0  relu 0  softmax 2.98023e-07
 case 3 (2x5): bias 0  relu 0  softmax 1.19209e-07
 numpy comparison ok
 ```
+# 4. Linear layer + Sequential Executor
+
+## (1) In neural networks, a "layer" can represent a network layer; for example:
+* Fully connected layer（Linear）
+* Activation layer（ReLU）
+* Convolutional layer（Convolution）
+* Pooling layer（Pooling）
+
+## (2) class Sequential 
+A simple neural network container, `Sequential`, has been implemented.    
+Its core concept is to store multiple network layers in sequence and pass the input data through each layer one by one to ultimately produce the output. 
+   
+## (3) emplace()：Create a layer and join the network.
+```diff
+template <typename L, typename... Args> L& emplace(Args&&... args) {
+-    auto p = std::make_unique<L>(  std::forward<Args>(args)... );
+     L& ref = *p;
+     layers_.push_back(std::move(p));
+     return ref;
+}
+```
+It performs the following function: it creates a layer based on the provided type and parameters,    
+stores it in the network, and then returns a reference to that layer.    
+These objects are added to the container one by one.   
+It can be:   
+model.emplace<Linear>(weights, bias);   
+model.emplace<ReLU>();   
+   
+### C++ templates.
+L: The type of layer to create, such as Linear or ReLU.    
+Args...：A variadic template parameter used to accept the parameter types of the constructor.   
+
+## (4) forward(): Pass the input through each layer sequentially.
+```diff
+Tensor forward(Tensor x) const {
+    for (const auto& layer : layers_) { 	//Iterate through all layers in the container.
+        x = layer->forward(std::move(x)); 	//After processing at each layer, the new output is passed to the next layer.
+    }
+    return x;	//Return the output of the last layer.
+}
+```
+This is a core feature of Sequential.   
+const: The forward pass reads only the network structure and does not modify the list of layers within the container.
+   
+## (5) test_hand_computed() Step-by-step calculation
+it uses manual calculations to verify the correctness of the network's output.
+
+### $\color{green}{\text{Step 1:}}$ Construct the first Linear layer; the calculation for Linear is Y = XW + b.
+```diff
+model.emplace<Linear>(
+    Tensor({2, 2}, {1, -1, 2, 0}),
+    Tensor({2}, {0, -1})
+);
+```
+The weight matrix is: Tensor({2, 2}, {1, -1, 2, 0}),   
+The bias is: Tensor({2}, {0, -1})   
+The input is: Tensor({2, 2}, {1, 2, -1, 0})   
+Y_1= {5, -2, -1, 0}   
+
+### $\color{green}{\text{Step 2:}}$ Pass through ReLU
+model.emplace<ReLU>();    
+Perform on each element: ReLU(x) = max(0,x)   
+   
+Y_2= {5, 0, 0, 0}   
+   
+### $\color{green}{\text{Step 3:}}$ Pass through the second Linear layer.
+```diff
+model.emplace<Linear>(
+    Tensor({2, 1}, {1, 3}),
+    Tensor({1}, {-1})
+);
+```
+Y3 = Y2W2 + b2
+
+Obtain the final output:
+y = Tensor({2, 1}, {4, -1})
+This is precisely the expected result from the test.   
+This represents the basic structure of a simplified neural network framework:    
+each layer handles its own computations, while the `Sequential` component organizes these layers and chains together the entire forward propagation process.   
+
+## (6) test_mnist_shape() 
+This is a shape test designed for neural networks.    
+It constructs a network similar to an MNIST handwritten digit classifier and verifies the number of layers, input and output dimensions, and whether the Softmax output meets expectations.   
+The primary objective is to verify that a 6-layer network can accept an input with a shape of 3 × 784 and produce an output with a shape of 3 × 10;    specifically, when the scores for all 10 categories are zero, the Softmax function should output a probability of approximately 0.1 for each category. 
+```diff
+Sequential model;
+model.emplace<Linear>(Tensor({784, 128}), Tensor({128}));
+model.emplace<ReLU>();
+model.emplace<Linear>(Tensor({128, 64}), Tensor({64}));
+model.emplace<ReLU>();
+model.emplace<Linear>(Tensor({64, 10}), Tensor({10}));
+model.emplace<Softmax>();
+```
+### The network structure is as follows: 
+```diff
+- Input Layer
+3 × 784
+3 images, each with 784 pixel features
+   ↓
+- Linear 1
+784 → 128
+Weight shape: 784 × 128
+   ↓
+- ReLU
+   ↓
+- Linear 2
+128 → 64
+Weight shape: 128 × 64
+   ↓
+- ReLU
+   ↓
+- Linear 3
+64 → 10
+Outputs scores for 10 categories
+   ↓
+- Softmax
+Converts the 10 scores for each sample into a probability distribution
+   ↓
+- Output: 3 × 10
+```
+MNIST is a handwritten digit dataset; each image is typically 28 × 28 pixels,    
+resulting in: 28 × 28 = 784   
+input features when flattened.    
+The classification targets are the digits 0 through 9, totaling 10 categories.   
+   
+`Tensor({3, 784})` specifies only the shape; it does not explicitly define the element values.    
+The actual numerical values ​​depend on how the Tensor constructor initializes the data.    
+If it defaults to filling with zeros, the input becomes an all-zero matrix.   
+   
+## (7) test_shape_errors() 
+This is an exception test designed to verify whether the neural network can promptly detect issues and raise an exception when encountering incorrect tensor shapes.   
+   
+While the preceding tests primarily check whether the network operates correctly, this specific test verifies whether the network properly reports an error when faced with invalid input.   
+   
+The code covers two test scenarios:   
+Incorrect input dimension: The `Linear` layer expects an input with 4 columns, but receives 5.   
+Incorrect bias dimension: The `Linear` layer has an output dimension of 2, but the bias length is 3.  
+
+### a. Why does inputting `Tensor({1, 5})` cause an error?
+When multiplying two matrices, their inner dimensions must match;    
+specifically, the number of columns in the input matrix must equal the number of rows in the weight matrix.   
+   
+### b. Why should an incorrect bias length also trigger an exception?   
+The number of columns in the matrix must match the bias length (based on the equation $y = xw + b$).  
+   
