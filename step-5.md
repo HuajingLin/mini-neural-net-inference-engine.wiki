@@ -1,4 +1,4 @@
-# V5.PyTorch train and export weights; C++ load weights, inference
+# 5.PyTorch train and export weights; C++ load weights, inference
 
 PyTorch training → Export MINI weights → C++ loading → Forward inference → Compare with PyTorch reference output.   
 
