@@ -5,7 +5,7 @@ shape_ = {2, 3} Represents a matrix with two rows and three columns.
 ## (2) Data - Save actual data
 data_ = {0, 0, 0, 0, 0, 0} Store all elements in a contiguous one-dimensional memory block.
 ## (3) Convert a 2D index to a 1D index.
-对于行优先的二维矩阵：index = r × cols + c   
+For a row-major 2D matrix: index = r × cols + c   
 
 # 2. GEMM
 GEMM: General Matrix Multiplication 
