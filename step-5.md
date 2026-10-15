@@ -19,6 +19,29 @@ Perform predictions on 10,000 test images (PyTorch test accuracy)
 Export model and reference data
 mnist_mlp.bin and mnist_ref.bin
 
+### $\color{red}{\text{File format}}$ &emsp;&emsp; ( Little Endian )
+```
+├───────────────────────────|
+│ MINI              4 bytes │
+├───────────────────────────|
+│ Version           4 bytes │
+├───────────────────────────|
+│ Number of tensors 4 bytes │
+├───────────────────────────|
+│ Name length       4 bytes │
+├───────────────────────────|
+│ Name string      10 bytes │
+├───────────────────────────|
+│ Dimension         4 bytes │
+├───────────────────────────|
+│ Shape             8 bytes │
+├───────────────────────────|
+│ Data              n bytes │ <- the size specified from the shape
+├───────────────────────────|
+  next tensor
+  ...
+```
+
 ### output example
 ```diff
 # $ python tools/export_mnist.py
