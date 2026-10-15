@@ -1,24 +1,24 @@
 # 6. Full test set evaluation + Single-image inference
 ## (1) read data file MNIST
-// conversion Big-Endian to Little-Endian: uint32_t read_be32
+conversion Big-Endian to Little-Endian: uint32_t read_be32
 
- On the Python side, `ToTensor` and `Normalize((0.1307,), (0.3081,))` are used.
+ On the Python side, `ToTensor` and `Normalize((0.1307,), (0.3081,))` are used.   
  x = (pixel / 255 - 0.1307) / 0.3081
 
 ## (2) Load weights and build the model.
-Sequential model = build_mlp(load_tensors(argv[1]));    // models/mnist_mlp.bin
+Sequential model = build_mlp(load_tensors(argv[1]));&emsp;// models/mnist_mlp.bin
 
-## Load images and labels.
-MnistImages images = load_mnist_images(argv[2]);        // data/t10k-images-idx3-ubyte
-std::vector<uint8_t> labels = load_mnist_labels(argv[3]);// data/t10k-labels-idx1-ubyte
+## (3) Load images and labels.
+MnistImages images = load_mnist_images(argv[2]);&emsp;&emsp;// data/t10k-images-idx3-ubyte   
+std::vector<uint8_t> labels = load_mnist_labels(argv[3]);&emsp;// data/t10k-labels-idx1-ubyte   
 
-## (3) Single-image inference
+## (4) Single-image inference
 Tensor logits = model.forward(mnist_batch(im, idx, 1)); 
 
-## (4) evaluate the entire test set
+## (5) evaluate the entire test set
 void run_eval() 
 
-## (5) Run
+## (6) Run
 ### The entire test set
 ```diff
 ./build/mnist_infer models/mnist_mlp.bin \
