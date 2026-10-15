@@ -25,8 +25,8 @@ void run_eval()
     data/MNIST/raw/t10k-images-idx3-ubyte \
     data/MNIST/raw/t10k-labels-idx1-ubyte
 
-- accuracy: 9732/10000 = 97.32%
-time: 0.979 s (10214 images/s, includes preprocessing)
+- accuracy: 9732/10000 = 97.54%
+time: 0.988 s (10214 images/s, includes preprocessing)
 ```
 
 ### Single image (7th image)
