@@ -272,6 +272,29 @@ Perform predictions on 10,000 test images (PyTorch test accuracy)
 Export model and reference data
 mnist_mlp.bin and mnist_ref.bin
 
+### $\color{red}{\text{File format}}$ &emsp;&emsp; ( Little Endian )
+```
+├───────────────────────────|
+│ MINI              4 bytes │
+├───────────────────────────|
+│ Version           4 bytes │
+├───────────────────────────|
+│ Number of tensors 4 bytes │
+├───────────────────────────|
+│ Name length       4 bytes │
+├───────────────────────────|
+│ Name string      10 bytes │
+├───────────────────────────|
+│ Dimension         4 bytes │
+├───────────────────────────|
+│ Shape             8 bytes │
+├───────────────────────────|
+│ Data              n bytes │ <- the size specified from the shape
+├───────────────────────────|
+  next tensor
+  ...
+```
+
 ### output example
 ```diff
 # $ python tools/export_mnist.py
@@ -284,7 +307,7 @@ mnist_mlp.bin and mnist_ref.bin
 PyTorch test accuracy: 0.9754
 written models/mnist_mlp.bin, models/mnist_ref.bin
 ```
-## (2) $ ./build/test_weights ./models/mnist_mlp.bin ./models/mnist_ref.bin
+## (2) ./build/test_weights
 Replicate PyTorch forward computation and compare output results
 ### Overall execution flow:  
 Load two binary files    
@@ -313,3 +336,12 @@ accuracy on these samples: 99/100
 weights alignment ok
 
 ```
+## (3) How does the model generate numerical predictions step by step?
+Layer-by-layer composition: from small features to larger concepts
+784 pixels
+####  &emsp;&emsp; $\color{red}{\text{↓}}$ &emsp;&emsp;Linear + ReLU
+128 features (small fragments like strokes, edges, and angles)
+####  &emsp;&emsp; $\color{red}{\text{↓}}$ &emsp;&emsp;Linear + ReLU
+64 features (combinations of small fragments: loops, straight lines with hooks, etc.)
+####  &emsp;&emsp; $\color{red}{\text{↓}}$ &emsp;&emsp;Linear
+10 scores (logits): the "score" for each digit from 0 to 9
