@@ -1,4 +1,4 @@
-# 5.PyTorch train and export weights; C++ load weights, inference
+# 5. PyTorch train and export weights; C++ load weights, inference
 
 PyTorch training → Export MINI weights → C++ loading → Forward inference → Compare with PyTorch reference output.   
 
@@ -31,7 +31,7 @@ mnist_mlp.bin and mnist_ref.bin
 PyTorch test accuracy: 0.9754
 written models/mnist_mlp.bin, models/mnist_ref.bin
 ```
-## (2) $ ./build/test_weights ./models/mnist_mlp.bin ./models/mnist_ref.bin
+## (2) ./build/test_weights
 Replicate PyTorch forward computation and compare output results
 ### Overall execution flow:  
 Load two binary files    
@@ -60,3 +60,12 @@ accuracy on these samples: 99/100
 weights alignment ok
 
 ```
+## (3) How does the model generate numerical predictions step by step?
+Layer-by-layer composition: from small features to larger concepts
+784 pixels
+####  &emsp;&emsp; $\color{red}{\text{↓}}$ &emsp;&emsp;Linear + ReLU
+128 features (small fragments like strokes, edges, and angles)
+####  &emsp;&emsp; $\color{red}{\text{↓}}$ &emsp;&emsp;Linear + ReLU
+64 features (combinations of small fragments: loops, straight lines with hooks, etc.)
+####  &emsp;&emsp; $\color{red}{\text{↓}}$ &emsp;&emsp;Linear
+10 scores (logits): the "score" for each digit from 0 to 9
