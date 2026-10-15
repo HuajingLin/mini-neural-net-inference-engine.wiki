@@ -281,7 +281,7 @@ mnist_mlp.bin and mnist_ref.bin
 ├───────────────────────────|
 │ Number of tensors 4 bytes │
 ├───────────────────────────|
-│ Name length       4 bytes │
+│ Name length       4 bytes │ <- Tensor 1
 ├───────────────────────────|
 │ Name string      10 bytes │
 ├───────────────────────────|
@@ -291,7 +291,7 @@ mnist_mlp.bin and mnist_ref.bin
 ├───────────────────────────|
 │ Data              n bytes │ <- the size specified from the shape
 ├───────────────────────────|
-  next tensor
+  next tensor                 <- Tensor 2
   ...
 ```
 
