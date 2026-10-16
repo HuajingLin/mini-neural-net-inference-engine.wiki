@@ -1,4 +1,4 @@
-# 1. sensor
+# 1. Tensor
 
 ## (1) Shape - Describe the logical structure
 shape_ = {2, 3} Represents a matrix with two rows and three columns.
