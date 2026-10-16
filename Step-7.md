@@ -60,3 +60,6 @@ accuracy: 9732/10000 = 97.54%
 
 - 0.988 s -> 0.135 Approximately 7.3 times
 ```
+
+# Conclusion
+After optimizing, benchmarking, and selecting a fast matrix multiplication (matmul) algorithm, the speed increased by 7.3 times while the results remained unchanged.
