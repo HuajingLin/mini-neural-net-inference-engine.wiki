@@ -1,0 +1,3 @@
+## From the perspective of underlying mathematics and computer storage structures, all data, parameters, intermediate states, and output results in AI computations are, in essence, tensors.
+
+## Whether it is the text or images you input, the weights, biases, and attention matrices within the model, or even the probabilities for each token generated—at the level of code and hardware execution, all of these are, without exception, multidimensional tensors.
