@@ -57,7 +57,8 @@ Test project /home/lin/mini_infer/build
 # 3. operator: bias, ReLU, and Softmax
 * add_bias: Y = AB + b
 * relu: ReLU(x) = max(0, x).
-* softmax: Performs numerically stable softmax on each row.
+* softmax: Performs numerically stable softmax on each row.   
+  Afterwards the row sums to 1, give or take float rounding.   
 
 ## run
 ```diff
